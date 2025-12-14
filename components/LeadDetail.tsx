@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Lead, CallLog, User } from '../types';
 import { generateCallScript, summarizeCallHistory } from '../services/gemini';
-import { X, Phone, Calendar, MapPin, BookOpen, Clock, BrainCircuit, History, Plus, FileText, User as UserIcon, Shield, Bell, Trash2, Pencil, Mail, School, ArrowUp, ArrowDown } from 'lucide-react';
+import { X, Phone, Calendar, MapPin, BookOpen, Clock, BrainCircuit, History, Plus, FileText, User as UserIcon, Shield, Bell, Trash2, Pencil, Mail, School, ArrowUp, ArrowDown, BellRing, ChevronRight } from 'lucide-react';
 
 interface LeadDetailProps {
   lead: Lead;
@@ -22,7 +22,7 @@ export const LeadDetail: React.FC<LeadDetailProps> = ({
   logs, 
   onClose, 
   onAddLog, 
-  onUpdateStatus,
+  onUpdateStatus, 
   onUpdateAssignment,
   onSetReminder,
   onDelete,
@@ -95,6 +95,24 @@ export const LeadDetail: React.FC<LeadDetailProps> = ({
     }
   };
 
+  const setQuickReminder = (type: '1hr' | 'tomorrow' | 'nextWeek') => {
+    const now = new Date();
+    const target = new Date(now);
+    
+    if (type === '1hr') {
+        target.setHours(target.getHours() + 1);
+        target.setMinutes(0); // Clean minute start
+    } else if (type === 'tomorrow') {
+        target.setDate(target.getDate() + 1);
+        target.setHours(10, 0, 0, 0); // 10:00 AM
+    } else if (type === 'nextWeek') {
+        target.setDate(target.getDate() + 7);
+        target.setHours(10, 0, 0, 0);
+    }
+    
+    onSetReminder(lead.id, target.toISOString());
+  };
+
   const sortedLogs = useMemo(() => {
     return [...logs].sort((a, b) => {
         const timeA = new Date(a.timestamp).getTime();
@@ -103,6 +121,9 @@ export const LeadDetail: React.FC<LeadDetailProps> = ({
     });
   }, [logs, sortOrder]);
 
+  const reminderDate = lead.reminder ? new Date(lead.reminder) : null;
+  const isOverdue = reminderDate ? reminderDate < new Date() : false;
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/20 backdrop-blur-sm transition-opacity" onClick={onClose}>
       <div 
@@ -110,41 +131,62 @@ export const LeadDetail: React.FC<LeadDetailProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-slate-100 flex justify-between items-start bg-slate-50">
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-800">{lead.name}</h2>
-              <span className={`px-2 py-0.5 text-xs rounded-full font-medium border ${
-                lead.status === 'Enrolled' ? 'bg-green-100 text-green-700 border-green-200' :
-                lead.status === 'Interested' ? 'bg-amber-100 text-amber-700 border-amber-200' :
-                'bg-slate-100 text-slate-600 border-slate-200'
-              }`}>
-                {lead.status}
-              </span>
+        <div className="p-4 sm:p-6 border-b border-slate-100 bg-slate-50">
+            <div className="flex justify-between items-start mb-4">
+                <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h2 className="text-xl sm:text-2xl font-bold text-slate-800">{lead.name}</h2>
+                        <span className={`px-2 py-0.5 text-xs rounded-full font-medium border ${
+                            lead.status === 'Enrolled' ? 'bg-green-100 text-green-700 border-green-200' :
+                            lead.status === 'Interested' ? 'bg-amber-100 text-amber-700 border-amber-200' :
+                            'bg-slate-100 text-slate-600 border-slate-200'
+                        }`}>
+                            {lead.status}
+                        </span>
+                    </div>
+                    <p className="text-slate-500 mt-1 flex items-center gap-1 text-sm sm:text-base">
+                        <Phone size={14} /> {lead.phone}
+                    </p>
+                </div>
+                <div className="flex items-center gap-1">
+                    <button onClick={() => onEdit(lead)} className="p-2 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-full transition-colors" title="Edit Lead">
+                        <Pencil size={20} />
+                    </button>
+                    <button onClick={() => onDelete(lead.id)} className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-full transition-colors" title="Delete Lead">
+                        <Trash2 size={20} />
+                    </button>
+                    <div className="w-px h-6 bg-slate-200 mx-1"></div>
+                    <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-500">
+                        <X size={20} />
+                    </button>
+                </div>
             </div>
-            <p className="text-slate-500 mt-1 flex items-center gap-1 text-sm sm:text-base">
-              <Phone size={14} /> {lead.phone}
-            </p>
-          </div>
-          <div className="flex items-center gap-1">
-            <button onClick={() => onEdit(lead)} className="p-2 hover:bg-blue-50 text-slate-400 hover:text-blue-600 rounded-full transition-colors" title="Edit Lead">
-                <Pencil size={20} />
-            </button>
-            <button onClick={() => onDelete(lead.id)} className="p-2 hover:bg-red-50 text-slate-400 hover:text-red-600 rounded-full transition-colors" title="Delete Lead">
-                <Trash2 size={20} />
-            </button>
-            <div className="w-px h-6 bg-slate-200 mx-1"></div>
-            <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-500">
-                <X size={20} />
-            </button>
-          </div>
+
+            {/* Prominent Reminder Banner */}
+            {reminderDate && (
+                <div className={`p-3 rounded-lg flex items-start gap-3 border ${isOverdue ? 'bg-red-50 border-red-200 text-red-800' : 'bg-blue-50 border-blue-200 text-blue-800'}`}>
+                    {isOverdue ? <BellRing size={20} className="animate-pulse shrink-0" /> : <Bell size={20} className="shrink-0" />}
+                    <div className="flex-1">
+                        <p className="text-sm font-semibold">{isOverdue ? 'Overdue Reminder' : 'Upcoming Reminder'}</p>
+                        <p className="text-xs opacity-90">
+                            Scheduled for {reminderDate.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })}
+                        </p>
+                    </div>
+                    <button 
+                        onClick={() => onSetReminder(lead.id, null)} 
+                        className={`text-xs font-medium px-2 py-1 rounded border transition-colors ${isOverdue ? 'border-red-300 hover:bg-red-100' : 'border-blue-300 hover:bg-blue-100'}`}
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            )}
         </div>
 
         {/* Tabs */}
         <div className="flex border-b border-slate-200">
           <TabButton active={activeTab === 'info'} onClick={() => setActiveTab('info')} icon={<FileText size={16} />} label="Details" />
           <TabButton active={activeTab === 'history'} onClick={() => setActiveTab('history')} icon={<History size={16} />} label="History" />
-          <TabButton active={activeTab === 'script'} onClick={() => setActiveTab('script')} icon={<BrainCircuit size={16} />} label="AI" />
+          <TabButton active={activeTab === 'script'} onClick={() => setActiveTab('script')} icon={<BrainCircuit size={16} />} label="AI Assistant" />
         </div>
 
         {/* Content */}
@@ -157,7 +199,7 @@ export const LeadDetail: React.FC<LeadDetailProps> = ({
                 <InfoItem icon={<MapPin size={18} className="text-red-500" />} label="State/Location" value={lead.state} />
                 <InfoItem icon={<School size={18} className="text-pink-500" />} label="College" value={lead.college || 'N/A'} />
                 <InfoItem icon={<Calendar size={18} className="text-purple-500" />} label="Created On" value={new Date(lead.createdAt).toLocaleDateString()} />
-                <InfoItem icon={<Clock size={18} className="text-orange-500" />} label="Last Call" value={lead.lastCallDate ? new Date(lead.lastCallDate).toLocaleString() : 'Never'} />
+                <InfoItem icon={<Clock size={18} className="text-orange-500" />} label="Last Call" value={lead.lastCallDate ? new Date(lead.lastCallDate).toLocaleString(undefined, {dateStyle: 'short', timeStyle: 'short', hour12: true}) : 'Never'} />
                 <InfoItem icon={<Mail size={18} className="text-indigo-500" />} label="Email" value={lead.email || 'N/A'} />
               </div>
               
@@ -218,26 +260,33 @@ export const LeadDetail: React.FC<LeadDetailProps> = ({
                {/* Reminder Section */}
                <div className="pt-6 border-t border-slate-100">
                  <div className="bg-amber-50 p-4 rounded-xl border border-amber-100">
-                    <div className="flex justify-between items-start mb-2">
+                    <div className="flex justify-between items-start mb-3">
                         <label className="text-xs font-semibold text-amber-800 flex items-center gap-1">
                             <Bell size={16} /> Schedule Follow-up Reminder
                         </label>
                         {lead.reminder && (
-                            <button onClick={() => onSetReminder(lead.id, null)} className="text-xs text-amber-600 hover:text-amber-800 hover:underline">Clear Reminder</button>
+                            <button onClick={() => onSetReminder(lead.id, null)} className="text-xs text-amber-600 hover:text-amber-800 hover:underline">Clear</button>
                         )}
                     </div>
+                    
                     <input 
                         type="datetime-local" 
                         value={formatForInput(lead.reminder)}
                         onChange={handleReminderChange}
-                        className="w-full p-2 text-sm border border-amber-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-700"
+                        className="w-full p-2 text-sm border border-amber-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 text-slate-700 mb-3"
                     />
-                    {lead.reminder && (
-                        <p className="text-xs text-amber-600 mt-2 flex items-center gap-1">
-                            <Clock size={12} /> 
-                            Reminder set for {new Date(lead.reminder).toLocaleString()}
-                        </p>
-                    )}
+
+                    <div className="flex gap-2">
+                        <button onClick={() => setQuickReminder('1hr')} className="flex-1 py-1.5 px-2 bg-white border border-amber-200 rounded-lg text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors">
+                            In 1 Hour
+                        </button>
+                        <button onClick={() => setQuickReminder('tomorrow')} className="flex-1 py-1.5 px-2 bg-white border border-amber-200 rounded-lg text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors">
+                            Tomorrow 10am
+                        </button>
+                        <button onClick={() => setQuickReminder('nextWeek')} className="flex-1 py-1.5 px-2 bg-white border border-amber-200 rounded-lg text-xs font-medium text-amber-700 hover:bg-amber-100 transition-colors">
+                            Next Week
+                        </button>
+                    </div>
                  </div>
                </div>
 
@@ -336,13 +385,18 @@ export const LeadDetail: React.FC<LeadDetailProps> = ({
                       }`} />
                       <div className="flex justify-between items-start mb-1">
                         <span className="text-sm font-semibold text-slate-800">{log.outcome}</span>
-                        <div className="flex flex-col items-end">
-                            <span className="text-xs text-slate-600 font-medium">
-                                {new Date(log.timestamp).toLocaleDateString()}
-                            </span>
-                            <span className="text-[10px] text-slate-400">
-                                {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                            </span>
+                        <div className="text-right">
+                            <div className="text-xs text-slate-500 font-medium flex items-center justify-end gap-1">
+                                <Clock size={12} className="text-slate-400" />
+                                {new Date(log.timestamp).toLocaleString(undefined, {
+                                    year: 'numeric',
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: 'numeric',
+                                    minute: '2-digit',
+                                    hour12: true
+                                })}
+                            </div>
                         </div>
                       </div>
                       <p className="text-sm text-slate-600 mb-1">{log.notes}</p>

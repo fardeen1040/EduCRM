@@ -196,7 +196,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                     </div>
                     <div className="text-right">
                         <p className="text-3xl font-mono font-bold tracking-tight">
-                            {now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'})}
+                            {now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit', hour12: true})}
                         </p>
                         <p className="text-slate-400 text-xs uppercase tracking-wider font-semibold mt-1">
                             {now.toLocaleDateString(undefined, {weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'})}
@@ -234,7 +234,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                     {latestRecord.checkIn ? getDuration(latestRecord.checkIn, latestRecord.checkOut, latestRecord.breaks) : '0h 0m'}
                                 </p>
                                 <p className="text-sm text-slate-500 mt-2 font-mono">
-                                    Checked out at {new Date(latestRecord.checkOut).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}
+                                    Checked out at {new Date(latestRecord.checkOut).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12: true})}
                                 </p>
                             </div>
                         ) : (
@@ -447,8 +447,8 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                             <StatusBadge status={record.status} />
                                         </td>
                                         <td className="px-6 py-4 font-mono text-xs text-slate-600">
-                                            <div>In: {record.checkIn ? new Date(record.checkIn).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '--:--'}</div>
-                                            <div className="text-slate-400">Out: {record.checkOut ? new Date(record.checkOut).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : 'Active'}</div>
+                                            <div>In: {record.checkIn ? new Date(record.checkIn).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12: true}) : '--:--'}</div>
+                                            <div className="text-slate-400">Out: {record.checkOut ? new Date(record.checkOut).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12: true}) : 'Active'}</div>
                                         </td>
                                         <td className="px-6 py-4 text-xs">
                                             {record.breaks && record.breaks.length > 0 ? (
@@ -502,7 +502,7 @@ export const AttendancePanel: React.FC<AttendancePanelProps> = ({
                                      <td className="px-6 py-4 font-medium text-slate-700">{new Date(record.date).toLocaleDateString()}</td>
                                      <td className="px-6 py-4"><StatusBadge status={record.status} /></td>
                                      <td className="px-6 py-4 font-mono text-xs text-slate-600">
-                                        <div>{record.checkIn ? new Date(record.checkIn).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '--'} - {record.checkOut ? new Date(record.checkOut).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : 'Active'}</div>
+                                        <div>{record.checkIn ? new Date(record.checkIn).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12: true}) : '--'} - {record.checkOut ? new Date(record.checkOut).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12: true}) : 'Active'}</div>
                                      </td>
                                      <td className="px-6 py-4 text-xs">
                                          {record.breaks?.length ? (

@@ -76,14 +76,14 @@ export const FinancePanel: React.FC<FinancePanelProps> = ({ records, onAddTransa
 
   const handleEditCapital = () => {
     // Find capital record (Opening Balance)
-    const capitalRecord = records.find(r => r.category === 'Capital') || records.find(r => r.description.toLowerCase().includes('capital') || r.description.toLowerCase().includes('initial'));
+    const capitalRecord = records.find(r => r.category === 'Capital') || records.find(r => r.description.toLowerCase().includes('initial capital'));
     
     if (capitalRecord) {
         handleEdit(capitalRecord);
     } else {
         // If no capital record exists, prepare to add one
         setFormData({
-          description: 'Initial Capital',
+          description: 'Initial Capital / Opening Balance',
           amount: '',
           type: 'Income',
           category: 'Capital',
@@ -120,21 +120,21 @@ export const FinancePanel: React.FC<FinancePanelProps> = ({ records, onAddTransa
       {/* Header & Balance Card */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Main Balance Card */}
-          <div className="md:col-span-3 bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden">
+          <div className="md:col-span-3 bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl p-8 text-white shadow-xl relative overflow-hidden group">
              <div className="absolute top-0 right-0 p-24 bg-white/5 rounded-full blur-3xl -mr-10 -mt-10"></div>
              
              <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
                 <div>
                     <p className="text-slate-400 font-medium mb-1 flex items-center gap-2"><Wallet size={18}/> Current Account Balance</p>
                     <div className="flex items-center gap-3">
-                        <h1 className="text-4xl md:text-5xl font-bold tracking-tight">₹{currentBalance.toLocaleString()}</h1>
-                        <button 
-                            onClick={handleEditCapital}
-                            className="text-slate-400 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors"
-                            title="Edit Opening Balance / Capital"
-                        >
-                            <Pencil size={20} />
-                        </button>
+                        <div className="relative cursor-pointer" onClick={handleEditCapital} title="Click to update opening balance">
+                            <h1 className="text-4xl md:text-5xl font-bold tracking-tight hover:text-emerald-400 transition-colors">
+                                ₹{currentBalance.toLocaleString()}
+                            </h1>
+                            <div className="absolute -right-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <Pencil size={16} className="text-slate-400" />
+                            </div>
+                        </div>
                     </div>
                     <p className="text-sm text-slate-400 mt-2">Available funds for operations</p>
                 </div>
@@ -307,30 +307,40 @@ export const FinancePanel: React.FC<FinancePanelProps> = ({ records, onAddTransa
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-fade-in">
             <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-scale-in">
                 <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                    <h3 className="font-bold text-slate-800">{editingId ? 'Edit Transaction' : 'Add Transaction'}</h3>
+                    <h3 className="font-bold text-slate-800">
+                        {formData.category === 'Capital' ? 'Set Opening Balance' : (editingId ? 'Edit Transaction' : 'Add Transaction')}
+                    </h3>
                     <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600">
                         <X size={20} />
                     </button>
                 </div>
                 
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                    {/* Toggle Type */}
-                    <div className="flex bg-slate-100 p-1 rounded-lg">
-                        <button
-                            type="button"
-                            onClick={() => setFormData({...formData, type: 'Income', category: 'Student Fees'})}
-                            className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.type === 'Income' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                        >
-                            <TrendingUp size={16} className="inline mr-1"/> Income
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setFormData({...formData, type: 'Expense', category: 'Office Supplies'})}
-                            className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.type === 'Expense' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
-                        >
-                            <TrendingDown size={16} className="inline mr-1"/> Expense
-                        </button>
-                    </div>
+                    {/* Toggle Type - Hide if editing Capital */}
+                    {formData.category !== 'Capital' && (
+                        <div className="flex bg-slate-100 p-1 rounded-lg">
+                            <button
+                                type="button"
+                                onClick={() => setFormData({...formData, type: 'Income', category: 'Student Fees'})}
+                                className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.type === 'Income' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                            >
+                                <TrendingUp size={16} className="inline mr-1"/> Income
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setFormData({...formData, type: 'Expense', category: 'Office Supplies'})}
+                                className={`flex-1 py-2 rounded-md text-sm font-medium transition-all ${formData.type === 'Expense' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                            >
+                                <TrendingDown size={16} className="inline mr-1"/> Expense
+                            </button>
+                        </div>
+                    )}
+
+                    {formData.category === 'Capital' && (
+                        <div className="bg-blue-50 p-3 rounded-lg border border-blue-100 text-xs text-blue-700 mb-2">
+                            Update the initial capital amount to adjust your starting available funds.
+                        </div>
+                    )}
 
                     <div>
                         <label className="block text-xs font-semibold text-slate-500 mb-1.5">Amount (₹)</label>
@@ -360,29 +370,38 @@ export const FinancePanel: React.FC<FinancePanelProps> = ({ records, onAddTransa
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Category</label>
-                            <select 
-                                value={formData.category}
-                                onChange={e => setFormData({...formData, category: e.target.value})}
-                                className="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white"
-                            >
-                                {formData.type === 'Income' ? (
-                                    <>
-                                        <option value="Student Fees">Student Fees</option>
-                                        <option value="Consultation">Consultation</option>
-                                        <option value="Capital">Money Expansion (Capital)</option>
-                                        <option value="Other">Other Income</option>
-                                    </>
-                                ) : (
-                                    <>
-                                        <option value="Payroll">Payroll (Salaries)</option>
-                                        <option value="Rent">Rent</option>
-                                        <option value="Utilities">Utilities</option>
-                                        <option value="Office Supplies">Office Supplies</option>
-                                        <option value="Marketing">Marketing</option>
-                                        <option value="Other">Other Expense</option>
-                                    </>
-                                )}
-                            </select>
+                            {formData.category === 'Capital' ? (
+                                <input 
+                                    type="text" 
+                                    disabled 
+                                    value="Capital" 
+                                    className="w-full px-3 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm"
+                                />
+                            ) : (
+                                <select 
+                                    value={formData.category}
+                                    onChange={e => setFormData({...formData, category: e.target.value})}
+                                    className="w-full px-3 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm bg-white"
+                                >
+                                    {formData.type === 'Income' ? (
+                                        <>
+                                            <option value="Student Fees">Student Fees</option>
+                                            <option value="Consultation">Consultation</option>
+                                            <option value="Capital">Money Expansion (Capital)</option>
+                                            <option value="Other">Other Income</option>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <option value="Payroll">Payroll (Salaries)</option>
+                                            <option value="Rent">Rent</option>
+                                            <option value="Utilities">Utilities</option>
+                                            <option value="Office Supplies">Office Supplies</option>
+                                            <option value="Marketing">Marketing</option>
+                                            <option value="Other">Other Expense</option>
+                                        </>
+                                    )}
+                                </select>
+                            )}
                         </div>
                         <div>
                             <label className="block text-xs font-semibold text-slate-500 mb-1.5">Date</label>

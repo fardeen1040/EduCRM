@@ -660,7 +660,7 @@ const App: React.FC = () => {
         </header>
 
         <div className="p-8 max-w-7xl mx-auto w-full">
-          {activeView === 'dashboard' && <Dashboard leads={displayedLeads} />}
+          {activeView === 'dashboard' && <Dashboard leads={displayedLeads} onLeadClick={setSelectedLead} />}
           
           {activeView === 'leads' && (
             <LeadList 

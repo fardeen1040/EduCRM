@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Lead, User } from '../types';
-import { Search, Filter, Phone, Eye, CalendarClock, BookOpen, MapPin, User as UserIcon, Download, Trash2, Pencil, Upload, PhoneOutgoing, CheckSquare, Square } from 'lucide-react';
+import { Search, Filter, Phone, Eye, CalendarClock, BookOpen, MapPin, User as UserIcon, Download, Trash2, Pencil, Upload, PhoneOutgoing, CheckSquare, Square, Bell } from 'lucide-react';
 
 interface LeadListProps {
   leads: Lead[];
@@ -371,7 +371,10 @@ export const LeadList: React.FC<LeadListProps> = ({ leads, onSelectLead, onDelet
                     </td>
                     <td className="px-4 py-3 sm:px-6 sm:py-4">
                         <div className="flex flex-col">
-                        <span className="font-medium text-slate-800 text-sm sm:text-base">{lead.name}</span>
+                        <span className="font-medium text-slate-800 text-sm sm:text-base flex items-center gap-1.5">
+                            {lead.name}
+                            {lead.reminder && <Bell size={12} className="text-amber-500" fill="currentColor" />}
+                        </span>
                         <span className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                             <Phone size={10} /> {lead.phone}
                         </span>

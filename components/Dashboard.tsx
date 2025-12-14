@@ -1,15 +1,16 @@
 import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { Lead } from '../types';
-import { Users, PhoneCall, CheckCircle, TrendingUp, Bell, Clock, Calendar } from 'lucide-react';
+import { Users, PhoneCall, CheckCircle, TrendingUp, Bell, Clock, Calendar, ChevronRight } from 'lucide-react';
 
 interface DashboardProps {
   leads: Lead[];
+  onLeadClick?: (lead: Lead) => void;
 }
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#ffc658'];
 
-export const Dashboard: React.FC<DashboardProps> = ({ leads }) => {
+export const Dashboard: React.FC<DashboardProps> = ({ leads, onLeadClick }) => {
   // Compute Stats
   const totalLeads = leads.length;
   const enrolled = leads.filter(l => l.status === 'Enrolled').length;
@@ -107,9 +108,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ leads }) => {
                         const date = new Date(lead.reminder!);
                         const isOverdue = date < new Date();
                         return (
-                            <div key={lead.id} className={`p-3 rounded-lg border flex flex-col gap-1 ${isOverdue ? 'bg-red-50 border-red-100' : 'bg-slate-50 border-slate-100'}`}>
+                            <div 
+                                key={lead.id} 
+                                onClick={() => onLeadClick?.(lead)}
+                                className={`p-3 rounded-lg border flex flex-col gap-1 cursor-pointer transition-all hover:shadow-md group ${isOverdue ? 'bg-red-50 border-red-100' : 'bg-slate-50 border-slate-100'}`}
+                            >
                                 <div className="flex justify-between items-start">
-                                    <span className="font-semibold text-slate-800 text-sm">{lead.name}</span>
+                                    <span className="font-semibold text-slate-800 text-sm group-hover:text-blue-600 transition-colors flex items-center gap-1">
+                                        {lead.name}
+                                        <ChevronRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    </span>
                                     <span className={`text-xs px-2 py-0.5 rounded-full ${isOverdue ? 'bg-red-200 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
                                         {isOverdue ? 'Overdue' : 'Scheduled'}
                                     </span>
